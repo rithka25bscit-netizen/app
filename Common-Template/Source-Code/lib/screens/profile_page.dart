@@ -47,6 +47,19 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   @override
+  void didUpdateWidget(covariant ProfilePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user.id != widget.user.id) {
+      _nameController.text = widget.user.fullName;
+      _areaController.text = widget.user.areaLabel;
+      _selectedRole = widget.user.primaryRole;
+      _selectedThemeMode = widget.user.themeMode;
+      _selectedDiets = widget.user.dietaryPreferences.toSet();
+      _selectedAllergens = widget.user.allergenExclusions.toSet();
+    }
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _areaController.dispose();

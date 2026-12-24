@@ -72,8 +72,16 @@ class RequestService extends ChangeNotifier {
     return req;
   }
 
+  MealRequest? _findById(String requestId) {
+    for (final r in _requests) {
+      if (r.id == requestId) return r;
+    }
+    return null;
+  }
+
   Future<bool> acceptRequest(String requestId, MealService mealService) async {
-    final target = _requests.firstWhere((r) => r.id == requestId);
+    final target = _findById(requestId);
+    if (target == null) return false;
     final ok = await mealService.decrementPortions(
       target.mealId,
       target.portionsRequested,
@@ -90,7 +98,8 @@ class RequestService extends ChangeNotifier {
       _setStatus(requestId, 'Completed');
 
   Future<void> cancelRequest(String requestId, MealService mealService) async {
-    final target = _requests.firstWhere((r) => r.id == requestId);
+    final target = _findById(requestId);
+    if (target == null) return;
     if (target.status == 'Accepted') {
       await mealService.restorePortions(
         target.mealId,
