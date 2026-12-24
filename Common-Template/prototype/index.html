@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mealiva — Clickable Prototype (Phase 8)</title>
+  <style>
+    :root {
+      --primary: #2E7D32;
+      --on-primary: #FFFFFF;
+      --primary-container: #DFF3DF;
+      --on-primary-container: #144017;
+      --secondary: #D84315;
+      --bg: #F3F6F2;
+      --surface: #FAFDF9;
+      --card: #FFFFFF;
+      --surface-variant: #E8EFE7;
+      --text: #161D16;
+      --muted: #5A665A;
+      --border: #D5E0D4;
+      --allergen-bg: #FFF3E0;
+      --allergen-text: #BF360C;
+      --pending: #E65100;
+      --pending-bg: #FFF3E0;
+      --accepted: #0277BD;
+      --accepted-bg: #E1F5FE;
+      --completed: #455A64;
+      --completed-bg: #ECEFF1;
+      --danger: #C62828;
+      --danger-bg: #FFEBEE;
+      --shadow: 0 10px 30px rgba(20, 40, 20, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --primary: #81C784;
+      --on-primary: #0B280D;
+      --primary-container: #1F4722;
+      --on-primary-container: #D4F5D5;
+      --secondary: #FFAB91;
+      --bg: #0B0E0B;
+      --surface: #111511;
+      --card: #1A201A;
+      --surface-variant: #252E25;
+      --text: #E9F0E8;
+      --muted: #9BA89B;
+      --border: #2F3A2F;
+      --allergen-bg: #3B2418;
+      --allergen-text: #FFCC80;
+      --pending: #FFB74D;
+      --pending-bg: #3A2914;
+      --accepted: #4FC3F7;
+      --accepted-bg: #132F3E;
+      --completed: #B0BEC5;
+      --completed-bg: #263238;
+      --danger: #EF9A9A;
+      --danger-bg: #3C1B1B;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .proto-bar {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .proto-bar strong { color: var(--primary); }
+    .proto-actions { display: flex; gap: 6px; align-items: center; }
+
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      height: 780px;
+      max-height: calc(100vh - 90px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: none;
+    }
+    .screen.active { display: block; }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .app-header h1, .app-header h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card.clickable { cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
+    .card.clickable:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-variant);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      margin-top: 5px;
+      margin-bottom: 12px;
+    }
+    label { font-size: 13px; font-weight: 600; display: block; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+    }
+    .btn-sm { min-height: 32px; padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); width: 100%; }
+    .btn-tonal { background: var(--primary-container); color: var(--on-primary-container); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-variant);
+      color: var(--text);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-available { background: var(--primary-container); color: var(--on-primary-container); }
+    .badge-pending { background: var(--pending-bg); color: var(--pending); }
+    .badge-accepted { background: var(--accepted-bg); color: var(--accepted); }
+    .badge-completed, .badge-claimed, .badge-paused { background: var(--completed-bg); color: var(--completed); }
+    .badge-declined, .badge-cancelled { background: var(--danger-bg); color: var(--danger); }
+
+    .allergen-box {
+      background: var(--allergen-bg);
+      color: var(--allergen-text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+    .pickup-box {
+      background: var(--accepted-bg);
+      color: var(--accepted);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-auto-flow: column;
+      gap: 6px;
+      background: var(--surface-variant);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .bottom-nav {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      padding: 6px 4px 8px;
+    }
+    .bottom-nav.visible { display: grid; }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+    .nav-item.active { color: var(--primary); background: var(--primary-container); }
+    .nav-count {
+      position: absolute;
+      top: 2px;
+      right: 14px;
+      background: var(--secondary);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 10px;
+    }
+
+    .stepper { display: inline-flex; align-items: center; gap: 10px; }
+    .stepper button {
+      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-variant);
+      color: var(--text); font-weight: 700; cursor: pointer;
+    }
+
+    .sticky-footer {
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sticky-footer.visible { display: flex; }
+
+    .toast {
+      position: absolute;
+      bottom: 74px;
+      left: 16px;
+      right: 16px;
+      background: #1B241B;
+      color: #FFFFFF;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 20;
+    }
+    .toast.show { opacity: 1; }
+
+    .logo-pill {
+      width: 54px; height: 54px; border-radius: 16px;
+      background: var(--primary-container); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; margin: 12px auto 10px;
+    }
+    .error-text { color: var(--danger); font-size: 12px; margin: -6px 0 10px; }
+    .check-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-row.done span { text-decoration: line-through; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="proto-bar">
+    <div><strong>Mealiva Prototype</strong> · <span id="screenIndicator">S1: Login</span></div>
+    <div class="proto-actions">
+      <button class="btn btn-sm btn-outline" onclick="toggleTheme()">Theme</button>
+      <button class="btn btn-sm btn-outline" onclick="resetDemo()">Reset</button>
+    </div>
+  </div>
+
+  <div class="phone">
+    <!-- S1: Login -->
+    <section id="screen-login" class="screen active">
+      <div class="logo-pill">M</div>
+      <h1 style="text-align:center;margin:0 0 4px;">Welcome to Mealiva</h1>
+      <p class="muted" style="text-align:center;margin:0 0 18px;">Share meals. Find food. Zero waste.</p>
+      <div class="card">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" value="ananya@mealiva.app" />
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" value="mealiva123" />
+        <div id="loginError" class="error-text" style="display:none;"></div>
+        <button class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+      </div>
+      <div style="text-align:center;margin-top:8px;">
+        <span class="muted">New to Mealiva?</span>
+        <button class="btn btn-sm btn-tonal" onclick="goScreen('register')">Create Account</button>
+      </div>
+    </section>
+
+    <!-- S2: Register -->
+    <section id="screen-register" class="screen">
+      <div class="app-header">
+        <button class="btn btn-sm btn-outline" onclick="goScreen('login')">Back</button>
+        <h2>Create Account</h2>
+        <span style="width:48px;"></span>
+      </div>
+      <div class="card">
+        <label for="regName">Full Name</label>
+        <input id="regName" placeholder="e.g., Rohan Verma" />
+        <label for="regEmail">Email</label>
+        <input id="regEmail" type="email" placeholder="rohan@example.com" />
+        <label for="regPassword">Password (min 6 chars)</label>
+        <input id="regPassword" type="password" placeholder="••••••" />
+        <label for="regArea">Neighborhood / Area Label</label>
+        <input id="regArea" placeholder="e.g., North Campus / Block B" />
+        <label>Dietary Preferences</label>
+        <div id="regDietChips" class="row-wrap" style="margin:6px 0 12px;"></div>
+        <label>Allergens to Avoid</label>
+        <div id="regAllergenChips" class="row-wrap" style="margin:6px 0 12px;"></div>
+        <div id="regError" class="error-text" style="display:none;"></div>
+        <button class="btn btn-primary" onclick="handleRegister()">Create Account</button>
+      </div>
+    </section>
+
+    <!-- S3: Discover -->
+    <section id="screen-discover" class="screen">
+      <div class="app-header">
+        <h2>Discover Meals</h2>
+        <span class="badge badge-available" id="discoverAreaBadge">North Campus</span>
+      </div>
+      <input id="discoverSearch" placeholder="Search dish, ingredient, or area..." oninput="renderDiscover()" style="margin-top:0;" />
+      <div id="discoverFilterChips" class="row-wrap" style="margin-bottom:12px;"></div>
+      <div id="discoverList"></div>
+    </section>
+
+    <!-- S4: Meal Detail -->
+    <section id="screen-detail" class="screen">
+      <div class="app-header">
+        <button class="btn btn-sm btn-outline" onclick="goTab('discover')">Back</button>
+        <h2>Meal Details</h2>
+        <span style="width:48px;"></span>
+      </div>
+      <div id="detailContent"></div>
+    </section>
+
+    <!-- S5: Share Meal & My Listings -->
+    <section id="screen-share" class="screen">
+      <div class="app-header"><h2>Share Meal</h2></div>
+      <div class="tabs">
+        <button id="shareTabPost" class="tab-btn active" onclick="setShareTab('post')">Post Meal</button>
+        <button id="shareTabMine" class="tab-btn" onclick="setShareTab('mine')">My Posts</button>
+      </div>
+      <div id="sharePostView" class="card">
+        <label for="postTitle">Dish Title</label>
+        <input id="postTitle" placeholder="e.g., Homemade Dal & Jeera Rice" />
+        <label for="postDesc">Description / Ingredients</label>
+        <textarea id="postDesc" rows="2" placeholder="Freshly cooked lentil curry with cumin rice..."></textarea>
+        <div class="row" style="margin-bottom:12px;">
+          <label style="margin:0;">Portions Available</label>
+          <div class="stepper">
+            <button type="button" onclick="adjustPostPortions(-1)">-</button>
+            <strong id="postPortionsVal">2</strong>
+            <button type="button" onclick="adjustPostPortions(1)">+</button>
+          </div>
+        </div>
+        <label>Dietary Tags</label>
+        <div id="postDietChips" class="row-wrap" style="margin:6px 0 12px;"></div>
+        <label>Allergens Present</label>
+        <div id="postAllergenChips" class="row-wrap" style="margin:6px 0 12px;"></div>
+        <div class="row" style="gap:10px;">
+          <div style="flex:1;">
+            <label for="postPrepared">Prepared</label>
+            <select id="postPrepared">
+              <option>Just now</option>
+              <option>30 mins ago</option>
+              <option>1 hour ago</option>
+            </select>
+          </div>
+          <div style="flex:1;">
+            <label for="postPickupBy">Pickup By</label>
+            <select id="postPickupBy">
+              <option>Today, 8:30 PM</option>
+              <option>Today, 9:30 PM</option>
+              <option>Tomorrow, 12:30 PM</option>
+            </select>
+          </div>
+        </div>
+        <label for="postArea">Public Area Label</label>
+        <input id="postArea" placeholder="e.g., North Campus" />
+        <label for="postInstructions">Private Pickup Instructions (hidden until Accepted)</label>
+        <input id="postInstructions" placeholder="e.g., Block B, Apt 204 — call on arrival" />
+        <button class="btn btn-primary" onclick="publishMeal()">Publish Meal</button>
+      </div>
+      <div id="shareMineView" style="display:none;"></div>
+    </section>
+
+    <!-- S6: Requests -->
+    <section id="screen-requests" class="screen">
+      <div class="app-header"><h2>Requests</h2></div>
+      <div class="tabs">
+        <button id="reqTabIncoming" class="tab-btn active" onclick="setRequestTab('incoming')">Incoming (Donor)</button>
+        <button id="reqTabOutgoing" class="tab-btn" onclick="setRequestTab('outgoing')">Outgoing (Receiver)</button>
+      </div>
+      <div id="requestsList"></div>
+    </section>
+
+    <!-- S7: Planner -->
+    <section id="screen-planner" class="screen">
+      <div class="app-header"><h2>Planner & Prep</h2></div>
+      <div class="tabs">
+        <button id="planTabPlan" class="tab-btn active" onclick="setPlannerTab('plan')">Weekly Plan</button>
+        <button id="planTabRecipes" class="tab-btn" onclick="setPlannerTab('recipes')">Recipes</button>
+        <button id="planTabGrocery" class="tab-btn" onclick="setPlannerTab('grocery')">Grocery</button>
+      </div>
+      <div id="plannerContent"></div>
+    </section>
+
+    <!-- S8: Profile -->
+    <section id="screen-profile" class="screen">
+      <div class="app-header"><h2>Profile & Settings</h2></div>
+      <div id="profileContent"></div>
+    </section>
+
+    <!-- Sticky footer for S4 Meal Detail -->
+    <div id="detailFooter" class="sticky-footer">
+      <div class="stepper">
+        <button type="button" onclick="adjustReqPortions(-1)">-</button>
+        <strong id="reqPortionsVal">1</strong>
+        <button type="button" onclick="adjustReqPortions(1)">+</button>
+      </div>
+      <button id="requestMealBtn" class="btn btn-primary" style="flex:1;" onclick="submitMealRequest()">Request Meal</button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottomNav" class="bottom-nav">
+      <button class="nav-item active" data-tab="discover" onclick="goTab('discover')"><span>Discover</span></button>
+      <button class="nav-item" data-tab="share" onclick="goTab('share')"><span>Share</span></button>
+      <button class="nav-item" data-tab="requests" onclick="goTab('requests')">
+        <span>Requests</span><span id="reqNavBadge" class="nav-count" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" data-tab="planner" onclick="goTab('planner')"><span>Planner</span></button>
+      <button class="nav-item" data-tab="profile" onclick="goTab('profile')"><span>Profile</span></button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    const DIET_OPTIONS = ["Veg", "Vegan", "Halal", "Gluten-Free", "High-Protein"];
+    const ALLERGEN_OPTIONS = ["Nuts", "Dairy", "Gluten", "Soy"];
+
+    let state = {};
+
+    function createInitialState() {
+      return {
+        theme: "light",
+        user: {
+          name: "Ananya Sharma",
+          email: "ananya@mealiva.app",
+          area: "North Campus",
+          diets: ["Veg"],
+          allergensToAvoid: ["Nuts"]
+        },
+        loggedIn: false,
+        currentScreen: "login",
+        discoverFilter: "All",
+        selectedMealId: null,
+        reqPortions: 1,
+        postPortions: 2,
+        postDiets: ["Veg"],
+        postAllergens: [],
+        shareTab: "post",
+        requestTab: "incoming",
+        plannerTab: "plan",
+        regDiets: ["Veg"],
+        regAllergens: [],
+        meals: [
+          {
+            id: "m1",
+            title: "Vegetable Pulao & Raita",
+            description: "Freshly cooked basmati rice with peas, carrots, and mild whole spices.",
+            donor: "Ananya Sharma",
+            isOwn: true,
+            totalPortions: 3,
+            remainingPortions: 2,
+            diets: ["Veg", "Gluten-Free"],
+            allergens: ["Dairy"],
+            prepared: "45 mins ago",
+            pickupBy: "Today, 8:30 PM",
+            area: "North Campus",
+            pickupInstructions: "Block B, Apt 204 — ring bell or call on arrival.",
+            status: "Available"
+          },
+          {
+            id: "m2",
+            title: "Chickpea Spinach Curry",
+            description: "High-protein home-style chana palak prepared with olive oil and ginger.",
+            donor: "Meera Nair",
+            isOwn: false,
+            totalPortions: 3,
+            remainingPortions: 3,
+            diets: ["Veg", "Vegan", "Gluten-Free", "High-Protein"],
+            allergens: [],
+            prepared: "30 mins ago",
+            pickupBy: "Today, 9:15 PM",
+            area: "Maple Residency",
+            pickupInstructions: "Gate 2 lobby shelf between 7:30 PM and 9:15 PM.",
+            status: "Available"
+          },
+          {
+            id: "m3",
+            title: "Peanut Noodle Stir-Fry",
+            description: "Sesame soy noodles tossed with bell peppers and roasted peanuts.",
+            donor: "Karthik Rao",
+            isOwn: false,
+            totalPortions: 2,
+            remainingPortions: 1,
+            diets: ["Veg", "Vegan"],
+            allergens: ["Nuts", "Gluten", "Soy"],
+            prepared: "1 hour ago",
+            pickupBy: "Today, 8:00 PM",
+            area: "Hostel Wing C",
+            pickupInstructions: "Ground floor common room desk.",
+            status: "Available"
+          }
+        ],
+        requests: [
+          {
+            id: "r1",
+            mealId: "m1",
+            mealTitle: "Vegetable Pulao & Raita",
+            direction: "incoming",
+            personName: "Rohan Verma",
+            portions: 1,
+            note: "Can pick up at 7:45 PM after lab.",
+            pickupInstructions: "Block B, Apt 204 — ring bell or call on arrival.",
+            status: "Pending"
+          },
+          {
+            id: "r2",
+            mealId: "m2",
+            mealTitle: "Chickpea Spinach Curry",
+            direction: "outgoing",
+            personName: "Meera Nair",
+            portions: 1,
+            note: "Bringing my own container.",
+            pickupInstructions: "Gate 2 lobby shelf between 7:30 PM and 9:15 PM.",
+            status: "Accepted"
+          }
+        ],
+        planner: [
+          { day: "Monday", slot: "Lunch", meal: "Vegetable Pulao & Raita", desc: "Basmati rice with seasonal vegetables and spices.", diets: ["Veg", "Gluten-Free"] },
+          { day: "Monday", slot: "Dinner", meal: "Lentil Soup & Toast", desc: "Warm red lentil soup with herbs.", diets: ["Veg", "Vegan"] },
+          { day: "Tuesday", slot: "Lunch", meal: "Paneer Tikka Wrap", desc: "Grilled paneer wrap with mint chutney.", diets: ["Veg", "High-Protein"] }
+        ],
+        recipes: [
+          { title: "Vegetable Pulao", time: "25 min", tags: ["Veg", "Gluten-Free"], desc: "One-pot fragrant rice with carrots, beans, and peas." },
+          { title: "Chickpea Spinach Curry", time: "30 min", tags: ["Vegan", "High-Protein"], desc: "Protein-rich chickpeas simmered in spiced spinach." },
+          { title: "Oats & Chia Bowl", time: "10 min", tags: ["Veg", "Gluten-Free"], desc: "Quick breakfast bowl with seasonal fruit." }
+        ],
+        grocery: [
+          { id: "g1", category: "Produce", item: "Fresh Spinach (1 bunch)", done: true },
+          { id: "g2", category: "Produce", item: "Carrots & Peas (500 g)", done: false },
+          { id: "g3", category: "Pantry", item: "Basmati Rice (1 kg)", done: false },
+          { id: "g4", category: "Pantry", item: "Dried Chickpeas (500 g)", done: false }
+        ]
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      if (state.currentScreen === "profile") renderProfile();
+    }
+
+    function resetDemo() {
+      state = createInitialState();
+      document.documentElement.setAttribute("data-theme", "light");
+      initChipGroups();
+      document.getElementById("postArea").value = state.user.area;
+      goScreen("login");
+      showToast("Prototype reset to initial demo state.");
+    }
+
+    function updateIndicator(label) {
+      document.getElementById("screenIndicator").textContent = label;
+    }
+
+    function goScreen(id) {
+      state.currentScreen = id;
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${id}`).classList.add("active");
+      const showNav = ["discover", "share", "requests", "planner", "profile"].includes(id);
+      document.getElementById("bottomNav").classList.toggle("visible", showNav);
+      document.getElementById("detailFooter").classList.toggle("visible", id === "detail");
+      const labels = {
+        login: "S1: Login",
+        register: "S2: Register",
+        discover: "S3: Discover",
+        detail: "S4: Meal Detail",
+        share: "S5: Share Meal",
+        requests: "S6: Requests",
+        planner: "S7: Planner",
+        profile: "S8: Profile"
+      };
+      updateIndicator(labels[id] || id);
+      updateNavBadge();
+    }
+
+    function goTab(tab) {
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      goScreen(tab);
+      if (tab === "discover") renderDiscover();
+      if (tab === "share") renderShareMine();
+      if (tab === "requests") renderRequests();
+      if (tab === "planner") renderPlanner();
+      if (tab === "profile") renderProfile();
+    }
+
+    function updateNavBadge() {
+      const count = state.requests.filter(r => r.status === "Pending").length;
+      const badge = document.getElementById("reqNavBadge");
+      badge.textContent = count;
+      badge.style.display = count > 0 ? "inline-block" : "none";
+    }
+
+    function handleLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      const err = document.getElementById("loginError");
+      if (!email.includes("@") || pass.length < 6) {
+        err.textContent = "Enter a valid email and a password of at least 6 characters.";
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+      state.loggedIn = true;
+      document.getElementById("postArea").value = state.user.area;
+      goTab("discover");
+      showToast(`Signed in as ${state.user.name}`);
+    }
+
+    function handleRegister() {
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const pass = document.getElementById("regPassword").value;
+      const area = document.getElementById("regArea").value.trim() || "North Campus";
+      const err = document.getElementById("regError");
+      if (!name || !email.includes("@") || pass.length < 6) {
+        err.textContent = "Provide name, valid email, and password (6+ characters).";
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+      state.user = {
+        name,
+        email,
+        area,
+        diets: [...state.regDiets],
+        allergensToAvoid: [...state.regAllergens]
+      };
+      state.loggedIn = true;
+      document.getElementById("postArea").value = state.user.area;
+      goTab("discover");
+      showToast("Account created! Welcome to Mealiva.");
+    }
+
+    function toggleChipInArray(arr, value, renderFn) {
+      const idx = arr.indexOf(value);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(value);
+      renderFn();
+    }
+
+    function renderChipSelector(containerId, options, selectedArr, onToggle) {
+      const root = document.getElementById(containerId);
+      root.innerHTML = "";
+      options.forEach(opt => {
+        const chip = document.createElement("span");
+        chip.className = "chip" + (selectedArr.includes(opt) ? " selected" : "");
+        chip.textContent = opt;
+        chip.onclick = () => onToggle(opt);
+        root.appendChild(chip);
+      });
+    }
+
+    function initChipGroups() {
+      renderChipSelector("regDietChips", DIET_OPTIONS, state.regDiets, v => toggleChipInArray(state.regDiets, v, initChipGroups));
+      renderChipSelector("regAllergenChips", ALLERGEN_OPTIONS, state.regAllergens, v => toggleChipInArray(state.regAllergens, v, initChipGroups));
+      renderChipSelector("postDietChips", DIET_OPTIONS, state.postDiets, v => toggleChipInArray(state.postDiets, v, initChipGroups));
+      renderChipSelector("postAllergenChips", ALLERGEN_OPTIONS, state.postAllergens, v => toggleChipInArray(state.postAllergens, v, initChipGroups));
+    }
+
+    function renderDiscover() {
+      document.getElementById("discoverAreaBadge").textContent = state.user.area;
+      const filters = ["All", "Veg", "Vegan", "Gluten-Free", "Allergen-Safe"];
+      const filterRoot = document.getElementById("discoverFilterChips");
+      filterRoot.innerHTML = "";
+      filters.forEach(f => {
+        const chip = document.createElement("span");
+        chip.className = "chip" + (state.discoverFilter === f ? " selected" : "");
+        chip.textContent = f;
+        chip.onclick = () => { state.discoverFilter = f; renderDiscover(); };
+        filterRoot.appendChild(chip);
+      });
+
+      const q = document.getElementById("discoverSearch").value.trim().toLowerCase();
+      const filtered = state.meals.filter(m => {
+        if (m.status !== "Available" || m.remainingPortions <= 0) return false;
+        if (q && !`${m.title} ${m.description} ${m.area}`.toLowerCase().includes(q)) return false;
+        if (state.discoverFilter === "Allergen-Safe") {
+          const conflict = m.allergens.some(a => state.user.allergensToAvoid.includes(a));
+          if (conflict) return false;
+        } else if (state.discoverFilter !== "All" && !m.diets.includes(state.discoverFilter)) {
+          return false;
+        }
+        return true;
+      });
+
+      const list = document.getElementById("discoverList");
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="card" style="text-align:center;">
+            <p class="muted">No available meals match your search or filters.</p>
+            <button class="btn btn-sm btn-tonal" onclick="clearDiscoverFilters()">Clear Filters</button>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(m => `
+        <div class="card clickable" onclick="openMealDetail('${m.id}')">
+          <div class="row">
+            <strong>${m.title}</strong>
+            <span class="badge badge-available">${m.remainingPortions} left</span>
+          </div>
+          <div class="muted small" style="margin:4px 0 8px;">${m.area} · Pickup by ${m.pickupBy} · Prepared ${m.prepared}</div>
+          <div class="row-wrap">
+            ${m.diets.map(d => `<span class="chip" style="padding:3px 9px;cursor:default;">${d}</span>`).join("")}
+            <span class="small" style="color:${m.allergens.length ? 'var(--allergen-text)' : 'var(--muted)'};font-weight:600;">
+              ${m.allergens.length ? 'Allergens: ' + m.allergens.join(', ') : 'No listed allergens'}
+            </span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function clearDiscoverFilters() {
+      state.discoverFilter = "All";
+      document.getElementById("discoverSearch").value = "";
+      renderDiscover();
+    }
+
+    function openMealDetail(mealId) {
+      state.selectedMealId = mealId;
+      state.reqPortions = 1;
+      const m = state.meals.find(x => x.id === mealId);
+      if (!m) return;
+      document.getElementById("reqPortionsVal").textContent = "1";
+      const alreadyRequested = state.requests.some(r => r.mealId === m.id && r.direction === "outgoing" && ["Pending", "Accepted"].includes(r.status));
+      const reqBtn = document.getElementById("requestMealBtn");
+      reqBtn.disabled = m.isOwn || m.remainingPortions <= 0 || alreadyRequested;
+      reqBtn.textContent = m.isOwn ? "Your Own Listing" : (alreadyRequested ? "Already Requested" : "Request Meal");
+
+      document.getElementById("detailContent").innerHTML = `
+        <div class="card">
+          <div class="row">
+            <h2 style="margin:0;font-size:20px;">${m.title}</h2>
+            <span class="badge badge-available">${m.status}</span>
+          </div>
+          <p class="muted" style="margin:6px 0 10px;">Shared by ${m.donor} · ${m.area}</p>
+          <div class="row small"><span>Portions remaining</span><strong>${m.remainingPortions} of ${m.totalPortions}</strong></div>
+          <div class="row small" style="margin-top:4px;"><span>Prepared</span><strong>${m.prepared}</strong></div>
+          <div class="row small" style="margin-top:4px;"><span>Pickup by</span><strong>${m.pickupBy}</strong></div>
+        </div>
+        <div class="allergen-box">
+          Dietary: ${m.diets.join(", ") || "General"}<br/>
+          Allergens: ${m.allergens.length ? m.allergens.join(", ") : "None listed"}
+        </div>
+        <div class="card">
+          <label>Description & Ingredients</label>
+          <p class="muted" style="margin:6px 0 0;">${m.description}</p>
+        </div>
+        <div class="card">
+          <label for="reqNote">Optional Pickup Note</label>
+          <input id="reqNote" placeholder="e.g., Will arrive around 7:45 PM" style="margin-bottom:0;" />
+        </div>
+      `;
+      goScreen("detail");
+    }
+
+    function adjustReqPortions(delta) {
+      const m = state.meals.find(x => x.id === state.selectedMealId);
+      if (!m) return;
+      state.reqPortions = Math.max(1, Math.min(m.remainingPortions, state.reqPortions + delta));
+      document.getElementById("reqPortionsVal").textContent = state.reqPortions;
+    }
+
+    function submitMealRequest() {
+      const m = state.meals.find(x => x.id === state.selectedMealId);
+      if (!m || m.remainingPortions < state.reqPortions) return;
+      const note = (document.getElementById("reqNote")?.value || "").trim() || "On my way within the pickup window.";
+      state.requests.unshift({
+        id: "r" + Date.now(),
+        mealId: m.id,
+        mealTitle: m.title,
+        direction: "outgoing",
+        personName: m.donor,
+        portions: state.reqPortions,
+        note,
+        pickupInstructions: m.pickupInstructions,
+        status: "Pending"
+      });
+      state.requestTab = "outgoing";
+      goTab("requests");
+      showToast(`Requested ${state.reqPortions} portion(s) of ${m.title}`);
+    }
+
+    function adjustPostPortions(delta) {
+      state.postPortions = Math.max(1, Math.min(12, state.postPortions + delta));
+      document.getElementById("postPortionsVal").textContent = state.postPortions;
+    }
+
+    function setShareTab(tab) {
+      state.shareTab = tab;
+      document.getElementById("shareTabPost").classList.toggle("active", tab === "post");
+      document.getElementById("shareTabMine").classList.toggle("active", tab === "mine");
+      document.getElementById("sharePostView").style.display = tab === "post" ? "block" : "none";
+      document.getElementById("shareMineView").style.display = tab === "mine" ? "block" : "none";
+      if (tab === "mine") renderShareMine();
+    }
+
+    function publishMeal() {
+      const title = document.getElementById("postTitle").value.trim();
+      const desc = document.getElementById("postDesc").value.trim() || "Fresh home-cooked meal ready for pickup.";
+      const area = document.getElementById("postArea").value.trim() || state.user.area;
+      const pickupInstructions = document.getElementById("postInstructions").value.trim() || "Contact donor upon arrival.";
+      if (!title) {
+        showToast("Please enter a dish title.");
+        return;
+      }
+      state.meals.unshift({
+        id: "m" + Date.now(),
+        title,
+        description: desc,
+        donor: state.user.name,
+        isOwn: true,
+        totalPortions: state.postPortions,
+        remainingPortions: state.postPortions,
+        diets: [...state.postDiets],
+        allergens: [...state.postAllergens],
+        prepared: document.getElementById("postPrepared").value,
+        pickupBy: document.getElementById("postPickupBy").value,
+        area,
+        pickupInstructions,
+        status: "Available"
+      });
+      document.getElementById("postTitle").value = "";
+      document.getElementById("postDesc").value = "";
+      document.getElementById("postInstructions").value = "";
+      setShareTab("mine");
+      showToast(`Published "${title}" (${state.postPortions} portions).`);
+    }
+
+    function renderShareMine() {
+      const mine = state.meals.filter(m => m.isOwn);
+      const container = document.getElementById("shareMineView");
+      if (!mine.length) {
+        container.innerHTML = `<div class="card muted" style="text-align:center;">You haven't posted any meals yet.</div>`;
+        return;
+      }
+      container.innerHTML = mine.map(m => `
+        <div class="card">
+          <div class="row">
+            <strong>${m.title}</strong>
+            <span class="badge badge-${m.status.toLowerCase()}">${m.status}</span>
+          </div>
+          <div class="muted small" style="margin:4px 0 10px;">${m.remainingPortions} of ${m.totalPortions} portions left · Pickup by ${m.pickupBy}</div>
+          <div class="row-wrap">
+            ${m.status === "Available" ? `<button class="btn btn-sm btn-outline" onclick="setMealStatus('${m.id}', 'Paused')">Pause</button>` : ""}
+            ${m.status === "Paused" ? `<button class="btn btn-sm btn-tonal" onclick="setMealStatus('${m.id}', 'Available')">Resume</button>` : ""}
+            ${m.status !== "Claimed" ? `<button class="btn btn-sm btn-danger" onclick="setMealStatus('${m.id}', 'Claimed')">Close</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setMealStatus(mealId, status) {
+      const m = state.meals.find(x => x.id === mealId);
+      if (!m) return;
+      m.status = status;
+      if (status === "Claimed") m.remainingPortions = 0;
+      renderShareMine();
+      showToast(`Listing updated to ${status}`);
+    }
+
+    function setRequestTab(tab) {
+      state.requestTab = tab;
+      document.getElementById("reqTabIncoming").classList.toggle("active", tab === "incoming");
+      document.getElementById("reqTabOutgoing").classList.toggle("active", tab === "outgoing");
+      renderRequests();
+    }
+
+    function renderRequests() {
+      const list = state.requests.filter(r => r.direction === state.requestTab);
+      const root = document.getElementById("requestsList");
+      if (!list.length) {
+        root.innerHTML = `<div class="card muted" style="text-align:center;">No ${state.requestTab} requests yet.</div>`;
+        return;
+      }
+      root.innerHTML = list.map(r => `
+        <div class="card">
+          <div class="row">
+            <strong>${r.mealTitle}</strong>
+            <span class="badge badge-${r.status.toLowerCase()}">${r.status}</span>
+          </div>
+          <div class="muted small" style="margin:4px 0 6px;">
+            ${r.direction === "incoming" ? "Requester" : "Donor"}: ${r.personName} · ${r.portions} portion(s)
+          </div>
+          <div class="small" style="margin-bottom:8px;">"${r.note}"</div>
+          ${r.direction === "outgoing" && r.status === "Accepted" ? `
+            <div class="pickup-box"><strong>Pickup Info Unlocked:</strong><br/>${r.pickupInstructions}</div>
+          ` : ""}
+          <div class="row-wrap" style="margin-top:10px;">
+            ${r.direction === "incoming" && r.status === "Pending" ? `
+              <button class="btn btn-sm btn-danger" onclick="updateRequest('${r.id}', 'Declined')">Decline</button>
+              <button class="btn btn-sm btn-tonal" onclick="updateRequest('${r.id}', 'Accepted')">Accept</button>
+            ` : ""}
+            ${r.direction === "incoming" && r.status === "Accepted" ? `
+              <button class="btn btn-sm btn-tonal" onclick="updateRequest('${r.id}', 'Completed')">Mark Completed</button>
+            ` : ""}
+            ${r.direction === "outgoing" && ["Pending", "Accepted"].includes(r.status) ? `
+              <button class="btn btn-sm btn-danger" onclick="updateRequest('${r.id}', 'Cancelled')">Cancel Request</button>
+            ` : ""}
+          </div>
+        </div>
+      `).join("");
+      updateNavBadge();
+    }
+
+    function updateRequest(reqId, nextStatus) {
+      const r = state.requests.find(x => x.id === reqId);
+      if (!r) return;
+      const m = state.meals.find(x => x.id === r.mealId);
+      if (nextStatus === "Accepted" && m) {
+        if (m.remainingPortions < r.portions) {
+          showToast("Not enough portions remaining.");
+          return;
+        }
+        m.remainingPortions -= r.portions;
+        if (m.remainingPortions === 0) m.status = "Claimed";
+      }
+      if (nextStatus === "Cancelled" && r.status === "Accepted" && m) {
+        m.remainingPortions += r.portions;
+        if (m.status === "Claimed") m.status = "Available";
+      }
+      r.status = nextStatus;
+      renderRequests();
+      showToast(`Request marked ${nextStatus}`);
+    }
+
+    function setPlannerTab(tab) {
+      state.plannerTab = tab;
+      document.getElementById("planTabPlan").classList.toggle("active", tab === "plan");
+      document.getElementById("planTabRecipes").classList.toggle("active", tab === "recipes");
+      document.getElementById("planTabGrocery").classList.toggle("active", tab === "grocery");
+      renderPlanner();
+    }
+
+    function shareFromPlanner(index) {
+      const p = state.planner[index];
+      if (!p) return;
+      document.getElementById("postTitle").value = p.meal;
+      document.getElementById("postDesc").value = p.desc;
+      state.postDiets = [...p.diets];
+      initChipGroups();
+      setShareTab("post");
+      goTab("share");
+      showToast(`Pre-filled "${p.meal}" in Share Meal.`);
+    }
+
+    function toggleGrocery(id) {
+      const item = state.grocery.find(g => g.id === id);
+      if (item) item.done = !item.done;
+      renderPlanner();
+    }
+
+    function addGroceryItem() {
+      const input = document.getElementById("newGroceryInput");
+      const val = input.value.trim();
+      if (!val) return;
+      state.grocery.push({ id: "g" + Date.now(), category: "Custom", item: val, done: false });
+      renderPlanner();
+    }
+
+    function renderPlanner() {
+      const root = document.getElementById("plannerContent");
+      if (state.plannerTab === "plan") {
+        root.innerHTML = state.planner.map((p, idx) => `
+          <div class="card">
+            <div class="row">
+              <div><strong>${p.day} · ${p.slot}</strong><div class="muted small">${p.meal}</div></div>
+              <button class="btn btn-sm btn-tonal" onclick="shareFromPlanner(${idx})">Share Surplus</button>
+            </div>
+          </div>
+        `).join("");
+      } else if (state.plannerTab === "recipes") {
+        root.innerHTML = state.recipes.map(rec => `
+          <div class="card">
+            <div class="row"><strong>${rec.title}</strong><span class="badge badge-available">${rec.time}</span></div>
+            <p class="muted small" style="margin:6px 0;">${rec.desc}</p>
+            <div class="row-wrap">${rec.tags.map(t => `<span class="chip" style="padding:3px 9px;cursor:default;">${t}</span>`).join("")}</div>
+          </div>
+        `).join("");
+      } else {
+        root.innerHTML = `
+          <div class="card">
+            ${state.grocery.map(g => `
+              <div class="check-row ${g.done ? 'done' : ''}" onclick="toggleGrocery('${g.id}')">
+                <input type="checkbox" ${g.done ? 'checked' : ''} style="width:auto;margin:0;" />
+                <span><strong>${g.category}:</strong> ${g.item}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="row" style="gap:8px;">
+            <input id="newGroceryInput" placeholder="Add grocery item..." style="margin:0;" />
+            <button class="btn btn-sm btn-primary" style="width:auto;" onclick="addGroceryItem()">Add</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderProfile() {
+      document.getElementById("profileContent").innerHTML = `
+        <div class="card">
+          <div class="row">
+            <div>
+              <strong>${state.user.name}</strong>
+              <div class="muted small">${state.user.email}</div>
+              <div class="muted small">Area: ${state.user.area}</div>
+            </div>
+            <span class="badge badge-available">Active</span>
+          </div>
+        </div>
+        <div class="card">
+          <label>My Dietary Preferences</label>
+          <div id="profDietChips" class="row-wrap" style="margin:6px 0 12px;"></div>
+          <label>Allergens to Avoid (used by Allergen-Safe filter)</label>
+          <div id="profAllergenChips" class="row-wrap" style="margin:6px 0;"></div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <div><strong>Appearance</strong><div class="muted small">Current theme: ${state.theme}</div></div>
+            <button class="btn btn-sm btn-tonal" onclick="toggleTheme()">Toggle Light/Dark</button>
+          </div>
+        </div>
+        <button class="btn btn-danger" style="width:100%;" onclick="signOut()">Sign Out</button>
+      `;
+      renderChipSelector("profDietChips", DIET_OPTIONS, state.user.diets, v => toggleChipInArray(state.user.diets, v, renderProfile));
+      renderChipSelector("profAllergenChips", ALLERGEN_OPTIONS, state.user.allergensToAvoid, v => toggleChipInArray(state.user.allergensToAvoid, v, renderProfile));
+    }
+
+    function signOut() {
+      state.loggedIn = false;
+      goScreen("login");
+      showToast("Signed out.");
+    }
+
+    state = createInitialState();
+    initChipGroups();
+    document.getElementById("postArea").value = state.user.area;
+  </script>
+</body>
+</html>
