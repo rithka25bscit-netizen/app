@@ -28,6 +28,30 @@ class UserProfile {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  UserProfile copyWith({
+    String? fullName,
+    String? areaLabel,
+    List<String>? dietaryPreferences,
+    List<String>? allergenExclusions,
+    String? primaryRole,
+    String? themeMode,
+    DateTime? updatedAt,
+  }) {
+    return UserProfile(
+      id: id,
+      fullName: fullName ?? this.fullName,
+      email: email,
+      passwordHash: passwordHash,
+      areaLabel: areaLabel ?? this.areaLabel,
+      dietaryPreferences: dietaryPreferences ?? this.dietaryPreferences,
+      allergenExclusions: allergenExclusions ?? this.allergenExclusions,
+      primaryRole: primaryRole ?? this.primaryRole,
+      themeMode: themeMode ?? this.themeMode,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'full_name': fullName,

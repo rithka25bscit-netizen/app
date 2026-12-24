@@ -148,6 +148,50 @@ class AuthService extends ChangeNotifier {
     return matched;
   }
 
+  /// Updates the currently signed-in user's personal information and preferences.
+  Future<UserProfile> updateProfile({
+    required String fullName,
+    required String areaLabel,
+    required String primaryRole,
+    required List<String> dietaryPreferences,
+    required List<String> allergenExclusions,
+    required String themeMode,
+  }) async {
+    final current = _currentUser;
+    if (current == null) {
+      throw const AuthException('No signed-in user.');
+    }
+    final normalizedName = fullName.trim();
+    final normalizedArea = areaLabel.trim();
+    if (normalizedName.length < 2) {
+      throw const AuthException('Full name must be at least 2 characters.');
+    }
+    if (normalizedArea.isEmpty) {
+      throw const AuthException('Neighborhood or campus area cannot be empty.');
+    }
+
+    final updated = current.copyWith(
+      fullName: normalizedName,
+      areaLabel: normalizedArea,
+      primaryRole: primaryRole,
+      dietaryPreferences: List<String>.unmodifiable(dietaryPreferences),
+      allergenExclusions: List<String>.unmodifiable(allergenExclusions),
+      themeMode: themeMode,
+      updatedAt: DateTime.now().toUtc(),
+    );
+
+    _users = [
+      for (final u in _users)
+        if (u.id == updated.id) updated else u,
+    ];
+    _currentUser = updated;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_usersKey, UserProfile.encodeList(_users));
+    notifyListeners();
+    return updated;
+  }
+
   static bool isValidEmail(String email) {
     final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
     return pattern.hasMatch(email.trim());
