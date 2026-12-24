@@ -4,7 +4,7 @@ import '../models/meal_listing.dart';
 import '../models/user_profile.dart';
 import '../services/request_service.dart';
 
-/// Detailed view of a shared meal opportunity with safety info and request action.
+/// Displays complete information about a shared meal, safety details, and request controls.
 class MealDetailPage extends StatefulWidget {
   const MealDetailPage({
     super.key,
@@ -38,6 +38,12 @@ class _MealDetailPageState extends State<MealDetailPage> {
     final isOwn = meal.donorId == widget.user.id;
     final alreadyRequested =
         widget.requestService.hasActiveRequest(meal.id, widget.user.id);
+    final hasAcceptedRequest = widget.requestService.outgoingFor(widget.user.id).any(
+          (r) => r.mealId == meal.id && r.status == 'Accepted',
+        );
+    final progress = meal.totalPortions > 0
+        ? meal.remainingPortions / meal.totalPortions
+        : 0.0;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Meal Details')),
@@ -70,7 +76,9 @@ class _MealDetailPageState extends State<MealDetailPage> {
                           ),
                           Chip(
                             label: Text(meal.status),
-                            backgroundColor: theme.colorScheme.primaryContainer,
+                            backgroundColor: meal.isAvailable
+                                ? theme.colorScheme.primaryContainer
+                                : theme.colorScheme.surfaceContainerHighest,
                           ),
                         ],
                       ),
@@ -81,15 +89,25 @@ class _MealDetailPageState extends State<MealDetailPage> {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      const Divider(height: 24),
-                      _InfoRow(
-                        label: 'Portions Remaining',
-                        value: '${meal.remainingPortions} of ${meal.totalPortions}',
+                      const SizedBox(height: 12),
+                      LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 8,
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       const SizedBox(height: 6),
+                      Text(
+                        '${meal.remainingPortions} of ${meal.totalPortions} portions remaining',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const Divider(height: 24),
                       _InfoRow(label: 'Prepared', value: meal.preparedAtLabel),
                       const SizedBox(height: 6),
                       _InfoRow(label: 'Pickup By', value: meal.pickupByLabel),
+                      const SizedBox(height: 6),
+                      _InfoRow(label: 'Public Area', value: meal.areaLabel),
                     ],
                   ),
                 ),
@@ -109,16 +127,26 @@ class _MealDetailPageState extends State<MealDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Dietary & Allergen Info',
+                        'Dietary & Allergen Safety',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Dietary Tags: ${meal.dietaryTags.isEmpty ? "General" : meal.dietaryTags.join(", ")}',
-                      ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
+                      if (meal.dietaryTags.isNotEmpty)
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: meal.dietaryTags
+                              .map((t) => Chip(
+                                    label: Text(t),
+                                    visualDensity: VisualDensity.compact,
+                                  ))
+                              .toList(),
+                        )
+                      else
+                        const Text('Dietary Tags: General'),
+                      const SizedBox(height: 8),
                       Text(
                         'Allergens: ${meal.allergens.isEmpty ? "None listed" : meal.allergens.join(", ")}',
                         style: const TextStyle(fontWeight: FontWeight.w600),
@@ -152,14 +180,46 @@ class _MealDetailPageState extends State<MealDetailPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _noteController,
-                decoration: const InputDecoration(
-                  labelText: 'Optional Pickup Note',
-                  hintText: 'e.g., Will arrive around 7:45 PM',
-                  border: OutlineInputBorder(),
+              Card(
+                elevation: 0,
+                color: (isOwn || hasAcceptedRequest)
+                    ? theme.colorScheme.primaryContainer
+                    : theme.colorScheme.surfaceContainerHighest,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Pickup Instructions',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        (isOwn || hasAcceptedRequest)
+                            ? meal.pickupInstructions
+                            : 'Private pickup instructions are revealed after the donor accepts your request.',
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              if (!isOwn && meal.isAvailable && !alreadyRequested) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _noteController,
+                  decoration: const InputDecoration(
+                    labelText: 'Optional Pickup Note',
+                    hintText: 'e.g., Will arrive around 7:45 PM',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
