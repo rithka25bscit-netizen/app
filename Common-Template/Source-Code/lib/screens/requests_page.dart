@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/meal_request.dart';
 import '../models/user_profile.dart';
 import '../services/meal_service.dart';
+import '../services/notification_service.dart';
 import '../services/request_service.dart';
 
 /// Manages Incoming (Donor) and Outgoing (Receiver) meal sharing requests.
@@ -12,11 +13,13 @@ class RequestsPage extends StatefulWidget {
     required this.user,
     required this.mealService,
     required this.requestService,
+    required this.notificationService,
   });
 
   final UserProfile user;
   final MealService mealService;
   final RequestService requestService;
+  final NotificationService notificationService;
 
   @override
   State<RequestsPage> createState() => _RequestsPageState();
@@ -83,6 +86,7 @@ class _RequestsPageState extends State<RequestsPage> {
                         isOutgoing: _showOutgoing,
                         mealService: widget.mealService,
                         requestService: widget.requestService,
+                        notificationService: widget.notificationService,
                         theme: theme,
                       ),
                     );
@@ -103,6 +107,7 @@ class _RequestCard extends StatelessWidget {
     required this.isOutgoing,
     required this.mealService,
     required this.requestService,
+    required this.notificationService,
     required this.theme,
   });
 
@@ -110,6 +115,7 @@ class _RequestCard extends StatelessWidget {
   final bool isOutgoing;
   final MealService mealService;
   final RequestService requestService;
+  final NotificationService notificationService;
   final ThemeData theme;
 
   @override
@@ -171,7 +177,15 @@ class _RequestCard extends StatelessWidget {
               children: [
                 if (!isOutgoing && request.status == 'Pending') ...[
                   OutlinedButton(
-                    onPressed: () => requestService.declineRequest(request.id),
+                    onPressed: () async {
+                      await requestService.declineRequest(request.id);
+                      await notificationService.addNotification(
+                        title: 'Request Declined',
+                        message:
+                            'Request for "${request.mealTitle}" was declined.',
+                        type: 'request_update',
+                      );
+                    },
                     child: const Text('Decline'),
                   ),
                   FilledButton.tonal(
@@ -180,7 +194,14 @@ class _RequestCard extends StatelessWidget {
                         request.id,
                         mealService,
                       );
-                      if (!ok && context.mounted) {
+                      if (ok) {
+                        await notificationService.addNotification(
+                          title: 'Request Accepted',
+                          message:
+                              'Pickup instructions unlocked for "${request.mealTitle}".',
+                          type: 'request_update',
+                        );
+                      } else if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Not enough portions remaining.'),
@@ -193,15 +214,33 @@ class _RequestCard extends StatelessWidget {
                 ],
                 if (!isOutgoing && request.status == 'Accepted')
                   FilledButton.tonal(
-                    onPressed: () => requestService.markCompleted(request.id),
+                    onPressed: () async {
+                      await requestService.markCompleted(request.id);
+                      await notificationService.addNotification(
+                        title: 'Pickup Completed',
+                        message:
+                            'Meal handoff for "${request.mealTitle}" is complete.',
+                        type: 'request_update',
+                      );
+                    },
                     child: const Text('Mark Completed'),
                   ),
                 if (isOutgoing &&
                     (request.status == 'Pending' ||
                         request.status == 'Accepted'))
                   OutlinedButton(
-                    onPressed: () =>
-                        requestService.cancelRequest(request.id, mealService),
+                    onPressed: () async {
+                      await requestService.cancelRequest(
+                        request.id,
+                        mealService,
+                      );
+                      await notificationService.addNotification(
+                        title: 'Request Cancelled',
+                        message:
+                            'Cancelled request for "${request.mealTitle}".',
+                        type: 'request_update',
+                      );
+                    },
                     child: const Text('Cancel Request'),
                   ),
               ],

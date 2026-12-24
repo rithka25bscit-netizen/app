@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/user_profile.dart';
 import '../services/meal_service.dart';
+import '../services/notification_service.dart';
 
 /// Page allowing users to post new meals and manage their posted listings.
 class ShareMealPage extends StatefulWidget {
@@ -9,10 +10,12 @@ class ShareMealPage extends StatefulWidget {
     super.key,
     required this.user,
     required this.mealService,
+    required this.notificationService,
   });
 
   final UserProfile user;
   final MealService mealService;
+  final NotificationService notificationService;
 
   @override
   State<ShareMealPage> createState() => _ShareMealPageState();
@@ -73,6 +76,13 @@ class _ShareMealPageState extends State<ShareMealPage> {
       pickupByLabel: _pickupBy,
       areaLabel: _areaController.text,
       pickupInstructions: _instructionsController.text,
+    );
+
+    await widget.notificationService.addNotification(
+      title: 'New Meal Shared: ${meal.title}',
+      message:
+          '${meal.totalPortions} portion(s) available in ${meal.areaLabel} (pickup by ${meal.pickupByLabel}).',
+      type: 'new_meal',
     );
 
     if (!mounted) return;

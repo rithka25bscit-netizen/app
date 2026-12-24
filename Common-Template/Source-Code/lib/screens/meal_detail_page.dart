@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/meal_listing.dart';
 import '../models/user_profile.dart';
+import '../services/notification_service.dart';
 import '../services/request_service.dart';
 
 /// Displays complete information about a shared meal, safety details, and request controls.
@@ -11,11 +12,13 @@ class MealDetailPage extends StatefulWidget {
     required this.meal,
     required this.user,
     required this.requestService,
+    required this.notificationService,
   });
 
   final MealListing meal;
   final UserProfile user;
   final RequestService requestService;
+  final NotificationService notificationService;
 
   @override
   State<MealDetailPage> createState() => _MealDetailPageState();
@@ -267,6 +270,12 @@ class _MealDetailPageState extends State<MealDetailPage> {
                             requester: widget.user,
                             portionsRequested: _requestedPortions,
                             pickupNote: _noteController.text,
+                          );
+                          await widget.notificationService.addNotification(
+                            title: 'New Meal Request',
+                            message:
+                                '${widget.user.fullName} requested $_requestedPortions portion(s) of "${meal.title}".',
+                            type: 'new_request',
                           );
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(

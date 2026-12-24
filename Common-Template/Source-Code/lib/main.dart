@@ -8,6 +8,7 @@ import 'screens/requests_page.dart';
 import 'screens/share_meal_page.dart';
 import 'services/auth_service.dart';
 import 'services/meal_service.dart';
+import 'services/notification_service.dart';
 import 'services/request_service.dart';
 
 Future<void> main() async {
@@ -15,15 +16,18 @@ Future<void> main() async {
   final authService = AuthService();
   final mealService = MealService();
   final requestService = RequestService();
+  final notificationService = NotificationService();
   await Future.wait([
     authService.initialize(),
     mealService.initialize(),
     requestService.initialize(),
+    notificationService.initialize(),
   ]);
   runApp(MealivaApp(
     authService: authService,
     mealService: mealService,
     requestService: requestService,
+    notificationService: notificationService,
   ));
 }
 
@@ -33,11 +37,13 @@ class MealivaApp extends StatefulWidget {
     required this.authService,
     required this.mealService,
     required this.requestService,
+    required this.notificationService,
   });
 
   final AuthService authService;
   final MealService mealService;
   final RequestService requestService;
+  final NotificationService notificationService;
 
   @override
   State<MealivaApp> createState() => _MealivaAppState();
@@ -96,15 +102,18 @@ class _MealivaAppState extends State<MealivaApp> {
                         user: user,
                         mealService: widget.mealService,
                         requestService: widget.requestService,
+                        notificationService: widget.notificationService,
                       ),
                       ShareMealPage(
                         user: user,
                         mealService: widget.mealService,
+                        notificationService: widget.notificationService,
                       ),
                       RequestsPage(
                         user: user,
                         mealService: widget.mealService,
                         requestService: widget.requestService,
+                        notificationService: widget.notificationService,
                       ),
                       ProfilePage(
                         authService: widget.authService,

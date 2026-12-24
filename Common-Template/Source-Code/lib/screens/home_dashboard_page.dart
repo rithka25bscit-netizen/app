@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../models/meal_listing.dart';
 import '../models/user_profile.dart';
 import '../services/meal_service.dart';
+import '../services/notification_service.dart';
 import '../services/request_service.dart';
 import 'meal_detail_page.dart';
+import 'notifications_page.dart';
 
 /// Main dashboard displaying available meals and key community highlights.
 class HomeDashboardPage extends StatefulWidget {
@@ -13,11 +15,13 @@ class HomeDashboardPage extends StatefulWidget {
     required this.user,
     required this.mealService,
     required this.requestService,
+    required this.notificationService,
   });
 
   final UserProfile user;
   final MealService mealService;
   final RequestService requestService;
+  final NotificationService notificationService;
 
   @override
   State<HomeDashboardPage> createState() => _HomeDashboardPageState();
@@ -54,6 +58,27 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
           appBar: AppBar(
             title: const Text('Mealiva'),
             actions: [
+              AnimatedBuilder(
+                animation: widget.notificationService,
+                builder: (context, _) {
+                  final unread = widget.notificationService.unreadCount;
+                  return IconButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => NotificationsPage(
+                          notificationService: widget.notificationService,
+                        ),
+                      ),
+                    ),
+                    icon: Badge(
+                      isLabelVisible: unread > 0,
+                      label: Text('$unread'),
+                      child: const Icon(Icons.notifications_outlined),
+                    ),
+                    tooltip: 'Notifications',
+                  );
+                },
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: 12),
                 child: Chip(
@@ -167,6 +192,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                               meal: meal,
                               user: widget.user,
                               requestService: widget.requestService,
+                              notificationService: widget.notificationService,
                             ),
                           ),
                         ),
