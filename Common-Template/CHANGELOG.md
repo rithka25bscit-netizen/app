@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c0968ba] - 2026-12-24 14:41:47 IST
+
+- **Progression**: `c48c54d` --> `8d99793` --> `c0968ba`
+- **Old Commit Hash**: `c48c54d` (changelog commit: `8d99793`)
+- **New Commit Hash**: `c0968ba`
+- **Timestamp (IST)**: `2026-12-24 14:41:47 IST`
+- **Commit Message**: `feat(profile): implement phase 14 user profile management`
+
+### Progression Summary
+Implemented Phase 14 user profile management in Common-Template/Source-Code/.
+Added UserProfile.copyWith and AuthService.updateProfile to persist updates to name, area, role, dietary tags, allergens, and theme.
+Created ProfilePage and wired it into main.dart with live ThemeMode switching.
+
+### Keylogger Report
+Common-Template/setup/keylogger/Windows/logs/2026-12-24__14-16-46.log (133 bytes) records the start of the Phase 14 user profile management prompt in VS Code.
+It matches the implementation of ProfilePage and AuthService.updateProfile.
+
+---
+
 ## [c48c54d] - 2026-12-24 14:40:28 IST
 
 - **Progression**: `16df23f` --> `441fa72` --> `c48c54d`
