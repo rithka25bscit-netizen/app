@@ -4,6 +4,24 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f7f042e] - 2026-12-24 15:16:22 IST
+
+- **Progression**: `37966ca` --> `26f0d96` --> `f7f042e`
+- **Old Commit Hash**: `37966ca` (changelog commit: `26f0d96`)
+- **New Commit Hash**: `f7f042e`
+- **Timestamp (IST)**: `2026-12-24 15:16:22 IST`
+- **Commit Message**: `docs(readme): add working flow, technical flow, and localhost preview guide`
+
+### Progression Summary
+Updated root README.md and Common-Template/README.md with Mealiva working flow and technical flow.
+Documented localhost preview URLs, architecture layers, and Android APK build commands.
+
+### Keylogger Report
+Common-Template/setup/keylogger/Windows/logs/2026-12-24__14-16-46.log (133 bytes) is the latest recorded session log.
+The README updates document the complete Mealiva user and technical flows.
+
+---
+
 ## [37966ca] - 2026-12-24 15:08:11 IST
 
 - **Progression**: `a7c6a54` --> `6836284` --> `37966ca`
