@@ -29,6 +29,79 @@ class MealService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Publishes a new meal listing and persists it locally.
+  Future<MealListing> addMeal({
+    required String donorId,
+    required String donorName,
+    required String title,
+    required String description,
+    required int totalPortions,
+    required List<String> dietaryTags,
+    required List<String> allergens,
+    required String preparedAtLabel,
+    required String pickupByLabel,
+    required String areaLabel,
+    required String pickupInstructions,
+  }) async {
+    final meal = MealListing(
+      id: 'meal_${DateTime.now().microsecondsSinceEpoch}',
+      donorId: donorId,
+      donorName: donorName,
+      title: title.trim(),
+      description: description.trim().isEmpty
+          ? 'Fresh home-cooked meal ready for pickup.'
+          : description.trim(),
+      totalPortions: totalPortions,
+      remainingPortions: totalPortions,
+      dietaryTags: List<String>.unmodifiable(dietaryTags),
+      allergens: List<String>.unmodifiable(allergens),
+      preparedAtLabel: preparedAtLabel,
+      pickupByLabel: pickupByLabel,
+      areaLabel: areaLabel.trim(),
+      pickupInstructions: pickupInstructions.trim().isEmpty
+          ? 'Contact donor upon arrival.'
+          : pickupInstructions.trim(),
+      status: 'Available',
+    );
+    _meals = [meal, ..._meals];
+    await _persist();
+    notifyListeners();
+    return meal;
+  }
+
+  /// Updates the availability status of a meal listing.
+  Future<void> updateMealStatus(String mealId, String status) async {
+    _meals = [
+      for (final m in _meals)
+        if (m.id == mealId)
+          MealListing(
+            id: m.id,
+            donorId: m.donorId,
+            donorName: m.donorName,
+            title: m.title,
+            description: m.description,
+            totalPortions: m.totalPortions,
+            remainingPortions: status == 'Claimed' ? 0 : m.remainingPortions,
+            dietaryTags: m.dietaryTags,
+            allergens: m.allergens,
+            preparedAtLabel: m.preparedAtLabel,
+            pickupByLabel: m.pickupByLabel,
+            areaLabel: m.areaLabel,
+            pickupInstructions: m.pickupInstructions,
+            status: status,
+          )
+        else
+          m,
+    ];
+    await _persist();
+    notifyListeners();
+  }
+
+  Future<void> _persist() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_mealsKey, MealListing.encodeList(_meals));
+  }
+
   List<MealListing> filterMeals({
     required String query,
     required String selectedFilter,

@@ -4,6 +4,7 @@ import 'screens/home_dashboard_page.dart';
 import 'screens/login_page.dart';
 import 'screens/profile_page.dart';
 import 'screens/register_page.dart';
+import 'screens/share_meal_page.dart';
 import 'services/auth_service.dart';
 import 'services/meal_service.dart';
 
@@ -85,6 +86,10 @@ class _MealivaAppState extends State<MealivaApp> {
                         user: user,
                         mealService: widget.mealService,
                       ),
+                      ShareMealPage(
+                        user: user,
+                        mealService: widget.mealService,
+                      ),
                       ProfilePage(
                         authService: widget.authService,
                         user: user,
@@ -100,6 +105,11 @@ class _MealivaAppState extends State<MealivaApp> {
                         icon: Icon(Icons.explore_outlined),
                         selectedIcon: Icon(Icons.explore),
                         label: 'Discover',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.add_circle_outline),
+                        selectedIcon: Icon(Icons.add_circle),
+                        label: 'Share',
                       ),
                       NavigationDestination(
                         icon: Icon(Icons.person_outline),
