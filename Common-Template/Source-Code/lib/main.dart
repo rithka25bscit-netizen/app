@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
 
+import 'screens/home_dashboard_page.dart';
 import 'screens/login_page.dart';
 import 'screens/profile_page.dart';
 import 'screens/register_page.dart';
 import 'services/auth_service.dart';
+import 'services/meal_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final authService = AuthService();
-  await authService.initialize();
-  runApp(MealivaApp(authService: authService));
+  final mealService = MealService();
+  await Future.wait([
+    authService.initialize(),
+    mealService.initialize(),
+  ]);
+  runApp(MealivaApp(authService: authService, mealService: mealService));
 }
 
 class MealivaApp extends StatefulWidget {
-  const MealivaApp({super.key, required this.authService});
+  const MealivaApp({
+    super.key,
+    required this.authService,
+    required this.mealService,
+  });
 
   final AuthService authService;
+  final MealService mealService;
 
   @override
   State<MealivaApp> createState() => _MealivaAppState();
@@ -23,6 +34,7 @@ class MealivaApp extends StatefulWidget {
 
 class _MealivaAppState extends State<MealivaApp> {
   bool _showRegister = false;
+  int _selectedTab = 0;
 
   ThemeMode _resolveThemeMode(String? mode) {
     switch (mode) {
@@ -65,9 +77,37 @@ class _MealivaAppState extends State<MealivaApp> {
                       authService: widget.authService,
                       onGoToRegister: () => setState(() => _showRegister = true),
                     ))
-              : ProfilePage(
-                  authService: widget.authService,
-                  user: user,
+              : Scaffold(
+                  body: IndexedStack(
+                    index: _selectedTab,
+                    children: [
+                      HomeDashboardPage(
+                        user: user,
+                        mealService: widget.mealService,
+                      ),
+                      ProfilePage(
+                        authService: widget.authService,
+                        user: user,
+                      ),
+                    ],
+                  ),
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: _selectedTab,
+                    onDestinationSelected: (idx) =>
+                        setState(() => _selectedTab = idx),
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.explore_outlined),
+                        selectedIcon: Icon(Icons.explore),
+                        label: 'Discover',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.person_outline),
+                        selectedIcon: Icon(Icons.person),
+                        label: 'Profile',
+                      ),
+                    ],
+                  ),
                 ),
         );
       },
