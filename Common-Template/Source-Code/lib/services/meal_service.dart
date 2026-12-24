@@ -102,6 +102,70 @@ class MealService extends ChangeNotifier {
     await prefs.setString(_mealsKey, MealListing.encodeList(_meals));
   }
 
+  /// Atomically decrements remaining portions when a request is accepted.
+  Future<bool> decrementPortions(String mealId, int count) async {
+    var updated = false;
+    _meals = [
+      for (final m in _meals)
+        if (m.id == mealId && m.remainingPortions >= count) ...[
+          (() {
+            updated = true;
+            final nextRemaining = m.remainingPortions - count;
+            return MealListing(
+              id: m.id,
+              donorId: m.donorId,
+              donorName: m.donorName,
+              title: m.title,
+              description: m.description,
+              totalPortions: m.totalPortions,
+              remainingPortions: nextRemaining,
+              dietaryTags: m.dietaryTags,
+              allergens: m.allergens,
+              preparedAtLabel: m.preparedAtLabel,
+              pickupByLabel: m.pickupByLabel,
+              areaLabel: m.areaLabel,
+              pickupInstructions: m.pickupInstructions,
+              status: nextRemaining == 0 ? 'Claimed' : m.status,
+            );
+          })(),
+        ] else
+          m,
+    ];
+    if (!updated) return false;
+    await _persist();
+    notifyListeners();
+    return true;
+  }
+
+  /// Restores portions when an Accepted request is cancelled.
+  Future<void> restorePortions(String mealId, int count) async {
+    _meals = [
+      for (final m in _meals)
+        if (m.id == mealId)
+          MealListing(
+            id: m.id,
+            donorId: m.donorId,
+            donorName: m.donorName,
+            title: m.title,
+            description: m.description,
+            totalPortions: m.totalPortions,
+            remainingPortions: (m.remainingPortions + count)
+                .clamp(0, m.totalPortions),
+            dietaryTags: m.dietaryTags,
+            allergens: m.allergens,
+            preparedAtLabel: m.preparedAtLabel,
+            pickupByLabel: m.pickupByLabel,
+            areaLabel: m.areaLabel,
+            pickupInstructions: m.pickupInstructions,
+            status: m.status == 'Claimed' ? 'Available' : m.status,
+          )
+        else
+          m,
+    ];
+    await _persist();
+    notifyListeners();
+  }
+
   List<MealListing> filterMeals({
     required String query,
     required String selectedFilter,

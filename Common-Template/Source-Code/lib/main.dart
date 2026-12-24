@@ -4,19 +4,27 @@ import 'screens/home_dashboard_page.dart';
 import 'screens/login_page.dart';
 import 'screens/profile_page.dart';
 import 'screens/register_page.dart';
+import 'screens/requests_page.dart';
 import 'screens/share_meal_page.dart';
 import 'services/auth_service.dart';
 import 'services/meal_service.dart';
+import 'services/request_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final authService = AuthService();
   final mealService = MealService();
+  final requestService = RequestService();
   await Future.wait([
     authService.initialize(),
     mealService.initialize(),
+    requestService.initialize(),
   ]);
-  runApp(MealivaApp(authService: authService, mealService: mealService));
+  runApp(MealivaApp(
+    authService: authService,
+    mealService: mealService,
+    requestService: requestService,
+  ));
 }
 
 class MealivaApp extends StatefulWidget {
@@ -24,10 +32,12 @@ class MealivaApp extends StatefulWidget {
     super.key,
     required this.authService,
     required this.mealService,
+    required this.requestService,
   });
 
   final AuthService authService;
   final MealService mealService;
+  final RequestService requestService;
 
   @override
   State<MealivaApp> createState() => _MealivaAppState();
@@ -85,10 +95,16 @@ class _MealivaAppState extends State<MealivaApp> {
                       HomeDashboardPage(
                         user: user,
                         mealService: widget.mealService,
+                        requestService: widget.requestService,
                       ),
                       ShareMealPage(
                         user: user,
                         mealService: widget.mealService,
+                      ),
+                      RequestsPage(
+                        user: user,
+                        mealService: widget.mealService,
+                        requestService: widget.requestService,
                       ),
                       ProfilePage(
                         authService: widget.authService,
@@ -110,6 +126,11 @@ class _MealivaAppState extends State<MealivaApp> {
                         icon: Icon(Icons.add_circle_outline),
                         selectedIcon: Icon(Icons.add_circle),
                         label: 'Share',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.inbox_outlined),
+                        selectedIcon: Icon(Icons.inbox),
+                        label: 'Requests',
                       ),
                       NavigationDestination(
                         icon: Icon(Icons.person_outline),

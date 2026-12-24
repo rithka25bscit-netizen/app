@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/meal_listing.dart';
 import '../models/user_profile.dart';
+import '../services/request_service.dart';
 
 /// Detailed view of a shared meal opportunity with safety info and request action.
 class MealDetailPage extends StatefulWidget {
@@ -9,10 +10,12 @@ class MealDetailPage extends StatefulWidget {
     super.key,
     required this.meal,
     required this.user,
+    required this.requestService,
   });
 
   final MealListing meal;
   final UserProfile user;
+  final RequestService requestService;
 
   @override
   State<MealDetailPage> createState() => _MealDetailPageState();
@@ -33,6 +36,8 @@ class _MealDetailPageState extends State<MealDetailPage> {
     final theme = Theme.of(context);
     final meal = widget.meal;
     final isOwn = meal.donorId == widget.user.id;
+    final alreadyRequested =
+        widget.requestService.hasActiveRequest(meal.id, widget.user.id);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Meal Details')),
@@ -194,9 +199,16 @@ class _MealDetailPageState extends State<MealDetailPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(
-                  onPressed: isOwn || !meal.isAvailable
+                  onPressed: isOwn || !meal.isAvailable || alreadyRequested
                       ? null
-                      : () {
+                      : () async {
+                          await widget.requestService.submitRequest(
+                            meal: meal,
+                            requester: widget.user,
+                            portionsRequested: _requestedPortions,
+                            pickupNote: _noteController.text,
+                          );
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -209,7 +221,13 @@ class _MealDetailPageState extends State<MealDetailPage> {
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                   ),
-                  child: Text(isOwn ? 'Your Own Listing' : 'Request Meal'),
+                  child: Text(
+                    isOwn
+                        ? 'Your Own Listing'
+                        : alreadyRequested
+                            ? 'Already Requested'
+                            : 'Request Meal',
+                  ),
                 ),
               ),
             ],

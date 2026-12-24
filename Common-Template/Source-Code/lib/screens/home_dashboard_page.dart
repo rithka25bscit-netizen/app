@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/meal_listing.dart';
 import '../models/user_profile.dart';
 import '../services/meal_service.dart';
+import '../services/request_service.dart';
 import 'meal_detail_page.dart';
 
 /// Main dashboard displaying available meals and key community highlights.
@@ -11,10 +12,12 @@ class HomeDashboardPage extends StatefulWidget {
     super.key,
     required this.user,
     required this.mealService,
+    required this.requestService,
   });
 
   final UserProfile user;
   final MealService mealService;
+  final RequestService requestService;
 
   @override
   State<HomeDashboardPage> createState() => _HomeDashboardPageState();
@@ -163,6 +166,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                             builder: (_) => MealDetailPage(
                               meal: meal,
                               user: widget.user,
+                              requestService: widget.requestService,
                             ),
                           ),
                         ),
