@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/meal_listing.dart';
 import '../models/user_profile.dart';
 import '../services/meal_service.dart';
+import 'meal_detail_page.dart';
 
 /// Main dashboard displaying available meals and key community highlights.
 class HomeDashboardPage extends StatefulWidget {
@@ -154,7 +155,19 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                       ),
                     )
                   else
-                    ...meals.map((meal) => _MealCard(meal: meal)),
+                    ...meals.map(
+                      (meal) => _MealCard(
+                        meal: meal,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => MealDetailPage(
+                              meal: meal,
+                              user: widget.user,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -166,9 +179,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
 }
 
 class _MealCard extends StatelessWidget {
-  const _MealCard({required this.meal});
+  const _MealCard({required this.meal, required this.onTap});
 
   final MealListing meal;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +195,10 @@ class _MealCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
-      child: Padding(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,6 +254,7 @@ class _MealCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
